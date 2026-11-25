@@ -1,0 +1,80 @@
+{
+  "route": {
+    "erratic": "lgb_l1+rules",
+    "intermittent": "lgb_blend+rules",
+    "lumpy": "lgb_l1+rules",
+    "smooth": "lgb_l1+rules"
+  },
+  "conformal_adjustment": {
+    "1-6": 0.007769207638503964,
+    "7-12": 0.035819347298466885,
+    "13-19": 0.04299300097809841
+  },
+  "coverage": {
+    "coverage_raw": 0.7649960362899674,
+    "coverage_calibrated": 0.7999823835109663,
+    "target": 0.8
+  },
+  "strike_factor": 0.21918422232182877,
+  "backtest_overall": [
+    {
+      "model": "lgb_l1+rules",
+      "wape": 0.28029636497881066,
+      "bias": -0.021081351729523207
+    },
+    {
+      "model": "lgb_l1",
+      "wape": 0.28029636497881066,
+      "bias": -0.021081351729523207
+    },
+    {
+      "model": "lgb_blend+rules",
+      "wape": 0.28044801096270244,
+      "bias": -0.005429925206563067
+    },
+    {
+      "model": "lgb_blend",
+      "wape": 0.28044801096270244,
+      "bias": -0.005429925206563067
+    },
+    {
+      "model": "lgb_tweedie",
+      "wape": 0.28439849308881937,
+      "bias": 0.010221501316397076
+    },
+    {
+      "model": "lgb_tweedie+rules",
+      "wape": 0.28439849308881937,
+      "bias": 0.010221501316397076
+    },
+    {
+      "model": "seasonal_naive",
+      "wape": 0.3603243629137675,
+      "bias": -0.018274552499254543
+    },
+    {
+      "model": "ma12",
+      "wape": 0.49464022119839984,
+      "bias": -0.01789147841433684
+    },
+    {
+      "model": "ma12+rules",
+      "wape": 0.49464022119839984,
+      "bias": -0.01789147841433684
+    },
+    {
+      "model": "tsb",
+      "wape": 0.4961741720943846,
+      "bias": -0.020416095453925177
+    },
+    {
+      "model": "tsb+rules",
+      "wape": 0.4961741720943846,
+      "bias": -0.020416095453925177
+    }
+  ],
+  "final_wape": 0.2797290671632547,
+  "baseline_wape": 0.3603479862213135,
+  "n_test_rows": 58219,
+  "n_missing_before_fallback": 0
+}

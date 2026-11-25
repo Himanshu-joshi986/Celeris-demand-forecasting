@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Raw competition data is not redistributed: place the files in student_data/ (see README)
+student_data/
+*.pdf
+
+# Large intermediate outputs that the dashboard does not read (re-created by `python run.py`)
+outputs/clean/train_clean.parquet
+outputs/clean/row_fixes.parquet
+outputs/run_log.txt
+
+# Local
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
+
+# Personal submission notes
+SUBMISSION.md

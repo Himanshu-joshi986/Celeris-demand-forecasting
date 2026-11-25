@@ -1,0 +1,42 @@
+file,issue,rows_affected,action,category,example
+sku_master.csv,Business_Unit contradicts family->BU rule,1,Set BU to the family's BU (transactions agree),Error,['PMP-004']
+train.csv,Raw rows,248248,Profiled,Info,
+train.csv,Duplicate Record_ID (row loaded twice),3682,Kept latest Load_Timestamp (2946 were exact copies),Error,7364 rows involved
+train.csv,Non-standard Date format,9821,Parsed to YYYY-MM,Error,"['2024/02', '2025/03', 'Apr 2024', '05/2025', '2022-03-01', 'Mar-2025']"
+train.csv,Impossible Date year (e.g. 2062 for 2026),30,Repaired from Load_Timestamp (always exactly 1 month after Date),Error,"['2062-01', '2062-02', '2062-03', '2062-05', '2062-06']"
+train.csv,Date vs Load_Timestamp-1 disagreement after cleaning,0,Checked (should be 0),Check,
+train.csv,Year/Month disagree with Date,246,Recomputed Year/Month from Date,Error,
+train.csv,"Inconsistent SKU_ID format (case, spaces, _ , missing dash/zeros)",3683,Normalised to FAM-NNN,Error,"['THM008', 'PMP-55', 'BSS-38', 'PTC-32', 'HYD_006', ' HYD-041']"
+train.csv,SKU not in master,0,None found,Check,
+train.csv,Product_Family missing / inconsistent with master,1228,"Filled from sku_master (1228 missing, 0 different)",Error,
+train.csv,Business_Unit missing / inconsistent with master,0,"Filled from sku_master (0 missing, 0 different)",Error,
+train.csv,SKU_Description missing / inconsistent with master,982,"Filled from sku_master (982 missing, 0 different)",Error,
+train.csv,Sales_Channel label variants,3683,Mapped to 4 canonical channels,Error,"['direct oem', 'T1 Distributor', 'OEM Direct', 'Tier 1 Distributor', 'Direct-OEM', 'DIRECT OEM']"
+train.csv,"Customer_Name variants (case, spacing, 'Inc.', typos)",2455,Fuzzy-matched 220 spellings to 12 customers,Error,"['Orion Drivline', 'NEXON MOTOR GROUP', 'Vantara Auto Inc.', 'QUANTUM DRIVE SYSTEMS', 'ORION DRIVELINE', 'Nexon otor Group']"
+train.csv,Region label variants,5912,Mapped to 6 regions,Error,"['Latin-America', 'India ', 'Asia-Pacific', 'LatAm', 'North America ', 'india']"
+train.csv,Missing Region,942,Recovered 942 from SKU+Customer+Channel; dropped 0 unresolvable,Error,
+train.csv,Non-numeric Units_Sold,261,Set to missing then repaired below,Error,"['9,600', '-', '1,060', '1,080', '3,100']"
+train.csv,Price recorded in cents (x100),610,Divided by 100,Error,"[67308.0, 26173.0, 20146.0]"
+train.csv,Price shifted by a factor of 10,385,Divided by 10,Error,"[1334.8, 22327.0, 3783.2]"
+train.csv,"Europe price recorded in EUR (x0.89), Jan-Mar 2022",498,Replaced by USD list price,Error,"[850.69, 473.04, 217.15]"
+train.csv,Price zero/missing on a non-zero sale,295,Filled with SKU-month list price,Error,"[0.0, 0.0, 0.0]"
+train.csv,Price off list by unexplained factor,8,Replaced by SKU-month list price,Error,"[25421.0, 254.21, 25421.0]"
+train.csv,"Negative Units_Sold (sign error: |value| matches normal order size, revenue also negative)",491,Absolute value taken,Error,
+train.csv,Units_Sold inflated x10 (revenue/price disagree),277,Divided by 10 (confirmed by revenue),Error,
+train.csv,Units_Sold inflated x100 (revenue/price disagree),50,Divided by 100 (confirmed by revenue),Error,
+train.csv,Missing Units_Sold,3588,Recovered 2589 as Revenue/Price; 999 left missing (missing != zero),Error,
+train.csv,Revenue_USD != Units x Price (after fixing units/price),1795,Recomputed (incl. x10 revenue errors),Error,"[10.0, 0.89, 0.0, 1.02, 0.98]"
+train.csv,Missing Revenue_USD,380,Recomputed as Units x Price,Error,
+train.csv,Clean rows,244566,One row per Date-SKU-Region,Info,
+sku_master.csv,Sales before master Launch_Date (master wrong),1,Launch_Date moved to first sale month,Error,"[('BSS-018', '2025-06', '2025-02')]"
+sku_master.csv,Sales after EOL_Date,0,Checked,Check,
+sku_master.csv,Lifecycle_Status inconsistent with dates,0,Checked,Check,
+macro_indicators.csv,Duplicate month,1,Kept last,Error,
+macro_indicators.csv,"Auto_Production_YoY_Pct stored as fraction, not percent (2019)",12,Multiplied by 100,Error,
+macro_indicators.csv,ISM_Manufacturing_PMI: decimal-shift error,1,x10 / /10 to match neighbours,Error,"[['2023-05', 4.79]]"
+macro_indicators.csv,Missing indicator values,5,Linear interpolation,Error,
+events_calendar.csv,Mixed date precision (month vs day),20,Parsed both; month-level start/end added,Info,
+events_calendar.csv,Open-ended events (no End_Date),1,Treated as permanent from start,Info,
+inventory_stockouts.csv,Duplicate Date-SKU-Region,0,Kept last,Error,
+inventory_stockouts.csv,Unit balance does not close (Req+Carry-Ship-Backorder-Lost),0,Checked,Check,
+inventory_stockouts.csv,Stockout file incomplete (per spec),0,Unlisted stockout months detected in anomaly step,Info,

@@ -1,0 +1,435 @@
+{
+  "before": {
+    "train": {
+      "rows": 248248,
+      "columns": 15,
+      "nulls": 6945,
+      "null_by_col": {
+        "Product_Family": 1252,
+        "SKU_Description": 996,
+        "Region": 952,
+        "Units_Sold": 3362,
+        "Revenue_USD": 383
+      },
+      "distinct": {
+        "SKU_ID": 2659,
+        "Region": 29,
+        "Sales_Channel": 17,
+        "Customer_Name": 220,
+        "Date": 667
+      }
+    },
+    "test": {
+      "rows": 58219,
+      "columns": 10,
+      "nulls": 0,
+      "null_by_col": {}
+    },
+    "sku": {
+      "rows": 601,
+      "columns": 10,
+      "nulls": 1184,
+      "null_by_col": {
+        "EOL_Date": 592,
+        "Replaces_SKU": 592
+      }
+    },
+    "macro": {
+      "rows": 114,
+      "columns": 11,
+      "nulls": 5,
+      "null_by_col": {
+        "Vehicle_Inventory_Days": 1,
+        "New_Vehicle_Orders_Index": 1,
+        "Industrial_Util_Rate_Pct": 1,
+        "Fuel_Price_Index": 1,
+        "EV_Adoption_Index": 1
+      }
+    },
+    "events": {
+      "rows": 68,
+      "columns": 7,
+      "nulls": 1,
+      "null_by_col": {
+        "End_Date": 1
+      }
+    },
+    "stock": {
+      "rows": 5830,
+      "columns": 11,
+      "nulls": 0,
+      "null_by_col": {}
+    }
+  },
+  "after": {
+    "train": {
+      "rows": 244566,
+      "columns": 20,
+      "nulls": 5966,
+      "null_by_col": {
+        "Units_Sold": 999,
+        "Revenue_USD": 999,
+        "Units_raw": 3588,
+        "Revenue_raw": 380
+      },
+      "distinct": {
+        "SKU_ID": 598,
+        "Region": 6,
+        "Sales_Channel": 4,
+        "Customer_Name": 12,
+        "Date": 94
+      }
+    },
+    "macro": {
+      "rows": 113,
+      "columns": 11,
+      "nulls": 0,
+      "null_by_col": {}
+    },
+    "sku": {
+      "rows": 601,
+      "columns": 10,
+      "nulls": 1184,
+      "null_by_col": {
+        "EOL_Date": 592,
+        "Replaces_SKU": 592
+      }
+    },
+    "stock": {
+      "rows": 5830,
+      "columns": 11,
+      "nulls": 0,
+      "null_by_col": {}
+    }
+  },
+  "issues": [
+    {
+      "file": "sku_master.csv",
+      "issue": "Business_Unit contradicts family->BU rule",
+      "rows_affected": 1,
+      "action": "Set BU to the family's BU (transactions agree)",
+      "category": "Error",
+      "example": "['PMP-004']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Raw rows",
+      "rows_affected": 248248,
+      "action": "Profiled",
+      "category": "Info",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Duplicate Record_ID (row loaded twice)",
+      "rows_affected": 3682,
+      "action": "Kept latest Load_Timestamp (2946 were exact copies)",
+      "category": "Error",
+      "example": "7364 rows involved"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Non-standard Date format",
+      "rows_affected": 9821,
+      "action": "Parsed to YYYY-MM",
+      "category": "Error",
+      "example": "['2024/02', '2025/03', 'Apr 2024', '05/2025', '2022-03-01', 'Mar-2025']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Impossible Date year (e.g. 2062 for 2026)",
+      "rows_affected": 30,
+      "action": "Repaired from Load_Timestamp (always exactly 1 month after Date)",
+      "category": "Error",
+      "example": "['2062-01', '2062-02', '2062-03', '2062-05', '2062-06']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Date vs Load_Timestamp-1 disagreement after cleaning",
+      "rows_affected": 0,
+      "action": "Checked (should be 0)",
+      "category": "Check",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Year/Month disagree with Date",
+      "rows_affected": 246,
+      "action": "Recomputed Year/Month from Date",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Inconsistent SKU_ID format (case, spaces, _ , missing dash/zeros)",
+      "rows_affected": 3683,
+      "action": "Normalised to FAM-NNN",
+      "category": "Error",
+      "example": "['THM008', 'PMP-55', 'BSS-38', 'PTC-32', 'HYD_006', ' HYD-041']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "SKU not in master",
+      "rows_affected": 0,
+      "action": "None found",
+      "category": "Check",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Product_Family missing / inconsistent with master",
+      "rows_affected": 1228,
+      "action": "Filled from sku_master (1228 missing, 0 different)",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Business_Unit missing / inconsistent with master",
+      "rows_affected": 0,
+      "action": "Filled from sku_master (0 missing, 0 different)",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "SKU_Description missing / inconsistent with master",
+      "rows_affected": 982,
+      "action": "Filled from sku_master (982 missing, 0 different)",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Sales_Channel label variants",
+      "rows_affected": 3683,
+      "action": "Mapped to 4 canonical channels",
+      "category": "Error",
+      "example": "['direct oem', 'T1 Distributor', 'OEM Direct', 'Tier 1 Distributor', 'Direct-OEM', 'DIRECT OEM']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Customer_Name variants (case, spacing, 'Inc.', typos)",
+      "rows_affected": 2455,
+      "action": "Fuzzy-matched 220 spellings to 12 customers",
+      "category": "Error",
+      "example": "['Orion Drivline', 'NEXON MOTOR GROUP', 'Vantara Auto Inc.', 'QUANTUM DRIVE SYSTEMS', 'ORION DRIVELINE', 'Nexon otor Group']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Region label variants",
+      "rows_affected": 5912,
+      "action": "Mapped to 6 regions",
+      "category": "Error",
+      "example": "['Latin-America', 'India ', 'Asia-Pacific', 'LatAm', 'North America ', 'india']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Missing Region",
+      "rows_affected": 942,
+      "action": "Recovered 942 from SKU+Customer+Channel; dropped 0 unresolvable",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Non-numeric Units_Sold",
+      "rows_affected": 261,
+      "action": "Set to missing then repaired below",
+      "category": "Error",
+      "example": "['9,600', '-', '1,060', '1,080', '3,100']"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Price recorded in cents (x100)",
+      "rows_affected": 610,
+      "action": "Divided by 100",
+      "category": "Error",
+      "example": "[67308.0, 26173.0, 20146.0]"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Price shifted by a factor of 10",
+      "rows_affected": 385,
+      "action": "Divided by 10",
+      "category": "Error",
+      "example": "[1334.8, 22327.0, 3783.2]"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Europe price recorded in EUR (x0.89), Jan-Mar 2022",
+      "rows_affected": 498,
+      "action": "Replaced by USD list price",
+      "category": "Error",
+      "example": "[850.69, 473.04, 217.15]"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Price zero/missing on a non-zero sale",
+      "rows_affected": 295,
+      "action": "Filled with SKU-month list price",
+      "category": "Error",
+      "example": "[0.0, 0.0, 0.0]"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Price off list by unexplained factor",
+      "rows_affected": 8,
+      "action": "Replaced by SKU-month list price",
+      "category": "Error",
+      "example": "[25421.0, 254.21, 25421.0]"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Negative Units_Sold (sign error: |value| matches normal order size, revenue also negative)",
+      "rows_affected": 491,
+      "action": "Absolute value taken",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Units_Sold inflated x10 (revenue/price disagree)",
+      "rows_affected": 277,
+      "action": "Divided by 10 (confirmed by revenue)",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Units_Sold inflated x100 (revenue/price disagree)",
+      "rows_affected": 50,
+      "action": "Divided by 100 (confirmed by revenue)",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Missing Units_Sold",
+      "rows_affected": 3588,
+      "action": "Recovered 2589 as Revenue/Price; 999 left missing (missing != zero)",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Revenue_USD != Units x Price (after fixing units/price)",
+      "rows_affected": 1795,
+      "action": "Recomputed (incl. x10 revenue errors)",
+      "category": "Error",
+      "example": "[10.0, 0.89, 0.0, 1.02, 0.98]"
+    },
+    {
+      "file": "train.csv",
+      "issue": "Missing Revenue_USD",
+      "rows_affected": 380,
+      "action": "Recomputed as Units x Price",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "train.csv",
+      "issue": "Clean rows",
+      "rows_affected": 244566,
+      "action": "One row per Date-SKU-Region",
+      "category": "Info",
+      "example": ""
+    },
+    {
+      "file": "sku_master.csv",
+      "issue": "Sales before master Launch_Date (master wrong)",
+      "rows_affected": 1,
+      "action": "Launch_Date moved to first sale month",
+      "category": "Error",
+      "example": "[('BSS-018', '2025-06', '2025-02')]"
+    },
+    {
+      "file": "sku_master.csv",
+      "issue": "Sales after EOL_Date",
+      "rows_affected": 0,
+      "action": "Checked",
+      "category": "Check",
+      "example": ""
+    },
+    {
+      "file": "sku_master.csv",
+      "issue": "Lifecycle_Status inconsistent with dates",
+      "rows_affected": 0,
+      "action": "Checked",
+      "category": "Check",
+      "example": ""
+    },
+    {
+      "file": "macro_indicators.csv",
+      "issue": "Duplicate month",
+      "rows_affected": 1,
+      "action": "Kept last",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "macro_indicators.csv",
+      "issue": "Auto_Production_YoY_Pct stored as fraction, not percent (2019)",
+      "rows_affected": 12,
+      "action": "Multiplied by 100",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "macro_indicators.csv",
+      "issue": "ISM_Manufacturing_PMI: decimal-shift error",
+      "rows_affected": 1,
+      "action": "x10 / /10 to match neighbours",
+      "category": "Error",
+      "example": "[['2023-05', 4.79]]"
+    },
+    {
+      "file": "macro_indicators.csv",
+      "issue": "Missing indicator values",
+      "rows_affected": 5,
+      "action": "Linear interpolation",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "events_calendar.csv",
+      "issue": "Mixed date precision (month vs day)",
+      "rows_affected": 20,
+      "action": "Parsed both; month-level start/end added",
+      "category": "Info",
+      "example": ""
+    },
+    {
+      "file": "events_calendar.csv",
+      "issue": "Open-ended events (no End_Date)",
+      "rows_affected": 1,
+      "action": "Treated as permanent from start",
+      "category": "Info",
+      "example": ""
+    },
+    {
+      "file": "inventory_stockouts.csv",
+      "issue": "Duplicate Date-SKU-Region",
+      "rows_affected": 0,
+      "action": "Kept last",
+      "category": "Error",
+      "example": ""
+    },
+    {
+      "file": "inventory_stockouts.csv",
+      "issue": "Unit balance does not close (Req+Carry-Ship-Backorder-Lost)",
+      "rows_affected": 0,
+      "action": "Checked",
+      "category": "Check",
+      "example": ""
+    },
+    {
+      "file": "inventory_stockouts.csv",
+      "issue": "Stockout file incomplete (per spec)",
+      "rows_affected": 0,
+      "action": "Unlisted stockout months detected in anomaly step",
+      "category": "Info",
+      "example": ""
+    }
+  ]
+}
