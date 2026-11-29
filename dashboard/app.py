@@ -18,6 +18,8 @@ import streamlit as st
 
 OUT = Path(__file__).resolve().parents[1] / "outputs"
 FC_START = "2026-11"
+BT_COLS = ["SKU_ID", "Region", "Date", "Product_Family", "Sales_Channel", "h", "y_true", "final", "seasonal_naive",
+           "ma12"]
 
 # ---- palette (validated reference instance: categorical order, sequential blue, status) ----
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
@@ -47,7 +49,8 @@ def mark_forecast(fig):
 
 
 # ---------------------------------------------------------------------------------------------
-@st.cache_data
+# cache_resource: one shared read-only copy (cache_data would unpickle every table on each click)
+@st.cache_resource(show_spinner="Loading pipeline outputs...")
 def load():
     need = ["history.parquet", "forecast.parquet", "anomaly_register.csv", "dq_issues.csv", "dq_report.json"]
     missing = [f for f in need if not (OUT / f).exists()]
@@ -67,7 +70,9 @@ def load():
     for k, f in opt.items():
         p = OUT / f
         if p.exists():
-            d[k] = pd.read_parquet(p) if f.endswith("parquet") else pd.read_csv(p)
+            d[k] = pd.read_parquet(p, columns=BT_COLS if k == "bt" else None) if f.endswith("parquet")                 else pd.read_csv(p)
+    if "bt" in d and "prof" in d:
+        d["bt"] = d["bt"].merge(d["prof"][["SKU_ID", "Region", "Customer_Name"]], on=["SKU_ID", "Region"], how="left")
     mp = OUT / "model_meta.json"
     d["meta"] = json.loads(mp.read_text()) if mp.exists() else {}
     d["sku"] = pd.read_csv(OUT / "clean" / "sku_master_clean.csv", dtype=str)
@@ -236,10 +241,15 @@ with view(tabs[1]) as ok:
 with view(tabs[2], needs_history=True) as ok:
     if ok:
         st.caption("Drill down family -> SKU -> region -> customer (click a tile). Last 24 months of demand.")
-        tm = H[H.Date >= "2024-11"].groupby(["Product_Family", "SKU_ID", "Region", "Customer_Name"]).demand.sum()
-        tm = tm[tm > 0].reset_index()
-        fig = px.treemap(tm, path=[px.Constant("All"), "Product_Family", "SKU_ID", "Region", "Customer_Name"],
-                         values="demand", color_discrete_sequence=SERIES)
+        @st.cache_data(show_spinner=False, max_entries=30)
+        def treemap(fam, sku, region, ch, cu):
+            """Slowest chart of the app; the arguments (the filter values) are the cache key."""
+            tm = H[H.Date >= "2024-11"].groupby(["Product_Family", "SKU_ID", "Region", "Customer_Name"]).demand.sum()
+            tm = tm[tm > 0].reset_index()
+            return px.treemap(tm, path=[px.Constant("All"), "Product_Family", "SKU_ID", "Region", "Customer_Name"],
+                              values="demand", color_discrete_sequence=SERIES)
+
+        fig = treemap(f_fam, f_sku, f_reg, f_ch, f_cu)
         st.plotly_chart(style(fig, 520, legend=False))
         a, b = st.columns(2)
         sea = H[H.Date < FC_START].assign(Year=H.Date.str[:4], Month=H.Date.str[5:].astype(int))
@@ -313,9 +323,7 @@ with view(tabs[4]) as ok:
     if ok:
         st.plotly_chart(timeline(H, F).update_layout(title="Forecast vs history (selection)"))
         if "bt" in D:
-            bt = D["bt"].merge(D["prof"][["SKU_ID", "Region", "Customer_Name"]], on=["SKU_ID", "Region"], how="left") \
-                if "prof" in D else D["bt"]
-            B = filt(bt)
+            B = filt(D["bt"])
             if B.empty:
                 raise EmptyView("No backtest rows for this selection (no history before the backtest origins, "
                                 "e.g. a new launch). The forecast above uses the successor ramp curve - see Lifecycle.")
@@ -541,14 +549,20 @@ with view(tabs[10], needs_forecast=True) as ok:
 # ============================== 12. Download =================================================
 with view(tabs[11]) as ok:
     if ok:
-        st.write("Download the data behind the selection.")
+        @st.fragment
+        def downloads(F, H):
+            """Build one file at a time, on request: serialising every table on each click is slow and memory-heavy."""
+            files = {"Forecast (selection, P10/P50/P90)": (F, "forecast_selection.csv"),
+                     "Clean history (selection)": (H, "history_selection.csv"),
+                     "Anomaly register": (reg, "anomaly_register.csv"),
+                     "Data-quality issues": (D["issues"], "dq_issues.csv"),
+                     "Submission file (all test rows)": (OUT / "submission.csv", "submission.csv")}
+            pick = st.selectbox("Choose the file to download", list(files), index=None,
+                                placeholder="Select a file to prepare it")
+            if pick:
+                src, name = files[pick]
+                data = src.read_bytes() if isinstance(src, Path) else src.to_csv(index=False).encode()
+                st.download_button(f"Download {name} ({len(data) / 1e6:.1f} MB)", data, name, on_click="ignore")
 
-        def csv(df):
-            return df.to_csv(index=False).encode()
-        st.download_button("Forecast (selection, P10/P50/P90)", csv(F), "forecast_selection.csv")
-        st.download_button("Clean history (selection)", csv(H), "history_selection.csv")
-        st.download_button("Anomaly register", csv(reg), "anomaly_register.csv")
-        st.download_button("Data-quality issues", csv(D["issues"]), "dq_issues.csv")
-        sub = OUT / "submission.csv"
-        if sub.exists():
-            st.download_button("Submission file (all test rows)", sub.read_bytes(), "submission.csv")
+        st.write("Download the data behind the selection.")
+        downloads(F, H)
