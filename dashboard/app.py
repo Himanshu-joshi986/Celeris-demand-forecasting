@@ -33,7 +33,7 @@ st.set_page_config(page_title="Celeris Planning Control Tower", layout="wide", p
 
 def style(fig, h=380, legend=True):
     fig.update_layout(height=h, margin=dict(l=10, r=10, t=40, b=10), hovermode="x unified",
-                      legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0) if legend else None,
+                      legend=dict(orientation="h", yanchor="top", y=-0.2, x=0) if legend else None,
                       showlegend=legend, font=dict(size=12), colorway=SERIES)
     fig.update_xaxes(showgrid=False, linecolor=GRID)
     fig.update_yaxes(gridcolor=GRID, zeroline=False)
@@ -179,7 +179,8 @@ def timeline(H, F, value="units"):
         fig.add_trace(go.Scatter(x=[h.Date.iloc[-1], f.Date.iloc[0]], y=[h.demand.iloc[-1], f.P50.iloc[0]],
                                  line=dict(color=FC_C, width=2, dash="dash"), showlegend=False, hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=f.Date, y=f.P50, name="Forecast P50", line=dict(color=FC_C, width=2, dash="dash")))
-    return mark_forecast(style(fig, 400))
+    fig.update_traces(mode="lines")
+    return mark_forecast(style(fig, 420))
 
 
 # ============================== 1. Executive overview ========================================
@@ -477,6 +478,7 @@ with view(tabs[8]) as ok:
                 fig.add_trace(go.Scatter(x=ff.Date, y=ff.P50, name=f"{s} forecast",
                                          line=dict(color=SERIES[i], width=2, dash="dash")))
             fig.update_layout(title=f"{r.Replaces_SKU} (EOL) -> {r.SKU_ID} (launch {r.Launch_Date})")
+            fig.update_traces(mode="lines")
             fig.update_xaxes(range=["2024-01", "2028-05"])
             st.plotly_chart(mark_forecast(style(fig, 330)))
         if "curve" in D:

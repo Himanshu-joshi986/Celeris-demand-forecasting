@@ -4,7 +4,7 @@ An end-to-end pipeline that cleans a messy ERP extract, separates data errors fr
 events, estimates unconstrained demand, forecasts 600 SKUs x 6 regions for Nov 2026 - May 2028
 (P10/P50/P90), and serves a planner dashboard.
 
-**Live dashboard:** _DEMO_URL_  ·  **Code:** https://github.com/Himanshu-joshi986/Celeris-demand-forecasting
+**Live dashboard:** https://celeris-demand-forecasting-klycatrp3kz25dnsqds3v5.streamlit.app/  ·  **Code:** https://github.com/Himanshu-joshi986/Celeris-demand-forecasting
 
 ## Results at a glance
 
